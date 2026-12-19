@@ -1,37 +1,92 @@
-# consoul
+# CONSOUL
 
-consoul is an original browser gaming platform inspired by the TV + phone party-console experience. A big screen opens a game room, phones join with a code/QR, and the **first phone to join becomes the host** that controls the room.
+CONSOUL is an open, AirConsole-style browser gaming platform. Your **TV/PC browser is the console** (the big screen), and each player's **phone browser is the controller**. No installs, no cables — open a game, share a code, and play together in real time.
 
-This repo includes the platform engine plus two bundled games: **Lane Dash** (solo driving test) and **Ludo Royale** (real multiplayer validation).
+This repo contains the full platform engine plus two bundled games:
+- **Lane Dash** — a 1-player solo driving game for quick testing.
+- **Ludo Royale** — a 2–4 player real-time multiplayer game that proves the full session flow.
 
-## What works
+## The console (what it is)
 
-- Game library with categories, search, and game detail pages
-- Console flow (`/play/:code`): create session, QR/manual code join, lobby, in-game, disconnected, finished states
-- Phone controller flow (`/controller`): join by code/name, reconnect token, lobby, game controls
-- Real-time multiplayer via Socket.IO (no fake players)
-- Host model: first phone to join is host; host phone starts/finishes/closes; TV is display-only
-- Sandboxed iframe game SDK (`window.Consoul`) with postMessage bridge
-- Lane Dash (solo, 1 player): quick driving/dodging test with big-screen road, phone steering, crash/result/replay flow
-- Ludo (2–4 players): roll/move/capture/home-lane rules, turn handling, reconnect grace, result flow
-- Admin dashboard: login, stats, session list, game CRUD/feature/availability, category CRUD, image upload, registry refresh
-- SQLite persistence (`node:sqlite`, zero native DB package)
+The **console** is the big-screen page at `/play/:code`. It is the shared display everyone in the room looks at — like a game console connected to a TV.
 
-## Stack
+![CONSOUL console lobby](docs/screenshots/console-lobby.png)
 
-- Client: React 18, TypeScript, Vite, Tailwind CSS, socket.io-client
-- Server: Node.js, Express, Socket.IO, Zod, cookie-parser, multer
-- DB: SQLite via built-in `node:sqlite`
-- Tests: Vitest + integration lifecycle test (Playwright installed for browser e2e)
+What the console shows and means:
 
-## Project layout
+- **Session code** (e.g. `792 510`) — the room key. Phones join this exact room.
+- **QR code + join URL** — scan or type the URL on a phone to open the controller page.
+- **Players / room status** — who is connected, seat/color, and how many players are needed.
+- **Host status** — the first phone to join becomes the **host**. The console is display-only; it never owns the room. The host phone starts/ends/closes the round.
+- **Game stage** — the console moves through clear states: waiting for players → lobby ready → loading → playing → round over.
+
+When a player joins, the console updates live:
+
+![CONSOUL console ready](docs/screenshots/console-ready.png)
+
+When the host starts the round, the console renders the game:
+
+![CONSOUL console playing](docs/screenshots/console-playing.png)
+
+## The controller (phone)
+
+The **controller** is the phone page at `/controller` (or `/controller/:code`). It joins the room, picks a nickname, and becomes that player's input device.
+
+| Lobby / host controls | In-game controls |
+|---|---|
+| ![Controller lobby](docs/screenshots/controller-lobby.png) | ![Controller playing](docs/screenshots/controller-playing.png) |
+
+- The **first phone** to join is the **host** (controls the screen/room).
+- The host can **Start game**, **End round**, **Play again**, and **Close room**.
+- Other phones are players/controllers only.
+- If the host disconnects, the room waits 20 seconds for reconnect, then promotes the longest-present connected phone.
+
+## More screenshots
+
+| Home | Game detail |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Game detail](docs/screenshots/game-detail.png) |
+
+## Features
+
+- Real-time multiplayer over Socket.IO (no fake players).
+- Room-isolated sessions with 6-digit join codes + QR/manual join.
+- Console states: welcome, waiting, QR, player connected, multiplayer lobby, loading, running, disconnected, finished, closed.
+- Host model: **first phone = host**; TV/PC is display-only.
+- Sandboxed iframe game SDK (`window.Consoul`) with a narrow `postMessage` bridge.
+- File-based game packages (`games/<id>/consoul.game.json`) + registry scan.
+- Admin dashboard: login, stats, game/category CRUD, feature/availability toggles, active sessions.
+- SQLite via Node built-in `node:sqlite` (zero native DB package) for local setup.
+- Security: Zod validation, rate limiting, display-token/host authorization, sandboxed game iframes, admin auth.
+
+## Bundled games
+
+### Lane Dash (solo)
+- Players: 1
+- Controls: phone LEFT / RIGHT
+- Use it to test the platform end-to-end in seconds.
+
+### Ludo Royale (multiplayer)
+- Players: 2–4
+- Controls: custom phone controller (roll / move)
+- Authoritative screen owns board/rules/turns; phones send intents.
+
+## Tech stack
+
+- **Client:** React 18, TypeScript, Vite, Tailwind CSS, socket.io-client
+- **Server:** Node.js, Express, Socket.IO, Zod, cookie-parser, multer
+- **DB:** SQLite (`node:sqlite`, `DatabaseSync`)
+- **Tests:** Vitest + Playwright
+
+## Project structure
 
 ```text
 client/    web app (home, games, console, controller, admin, docs)
 server/    API, sockets, DB, session engine, game registry
 shared/    shared types/protocol/ids + game SDK
-games/     file-based games (ludo)
-tests/     unit + integration tests
+games/     file-based games (lane-dash, ludo)
+tests/     unit + integration + e2e tests
+docs/      screenshots and docs assets
 ```
 
 ## Quick start
@@ -42,69 +97,58 @@ tests/     unit + integration tests
 ### Install
 ```bash
 npm install
-```
-
-### Configure
-```bash
 cp .env.example .env
 ```
-Default admin password is `consoul-admin` (change it before exposing the app).
 
-### Run dev (client + server)
+### Run locally
 ```bash
 npm run dev
 ```
 - Web: http://localhost:5173
 - API: http://localhost:4000
 
-For the fastest solo test, open **Games → Lane Dash → Start playing now**, join with one phone, and press **Start game** on that phone. The first phone is host even with only one player.
+### Play the solo test
+1. Open http://localhost:5173/games/lane-dash
+2. Click **Start playing now** (opens the console).
+3. Scan the QR or open the controller URL on a phone.
+4. Enter a nickname and join — that phone becomes host.
+5. Press **Start game** on the phone and steer with LEFT/RIGHT.
 
 ## Scripts
 
 ```bash
-npm run dev          # server + client
-npm run build        # client production build
-npm run start        # server (serves API; serves client/dist when built)
-npm test             # vitest unit + integration
+npm run dev        # server + client
+npm run build      # client production build
+npm run start      # server (serves API; serves client/dist when built)
+npm test           # unit + integration tests
+npm run test:e2e   # Playwright browser tests
 ```
 
-## How play works
+## How a session works
 
-1. Display creates a session (`POST /api/sessions`) and gets a 6-digit code + display-only `screenToken`.
-2. Display joins socket room as screen.
-3. Phones join with `player:join` (code + name). First phone becomes **host**.
+1. Console creates a session (`POST /api/sessions`) and receives a 6-digit code + display-only `screenToken`.
+2. Console joins the socket room as the display.
+3. Phones join with code + name. The first phone becomes **host**.
 4. Host starts the round when minimum players are connected.
-5. Phones send `player:input`; server validates/rate-limits and relays to screen.
-6. Screen publishes per-player control state (`game:state` -> `control:state`).
-7. Screen may propose result (`game:result`); host confirms with `game:finish`.
+5. Phones send input; server validates/rate-limits and relays to the console.
+6. The game screen publishes per-player control state back to phones.
+7. The screen may propose a result; the host phone confirms finish.
 8. Host can replay or close the room.
 
-If the host phone disconnects, the room waits 20 seconds for reconnect; after that the longest-present connected phone is promoted.
+## Deployment note
 
-## Adding games
+This app has a **stateful realtime backend** (Express + Socket.IO + in-memory live sessions + SQLite). 
 
-See [`HOW_TO_ADD_GAMES.md`](./HOW_TO_ADD_GAMES.md). The short version:
-
-1. Create `games/<id>/consoul.game.json`
-2. Add `screen.html` (+ optional `controller.html`)
-3. Use `/sdk/consoul.js` (`Consoul.screen(...)` / `Consoul.controller(...)`)
-4. Restart server or use Admin -> Refresh registry
+- **Vercel** is good for the frontend build (`vercel.json` included).
+- The **multiplayer server** should run on a persistent Node host (Render/Railway/Fly/VPS).
+- For a full deployment, host `server` persistently and point the client/API/socket URL to it.
 
 ## Docs
 
-- [`RESEARCH_AND_REVERSE_ENGINEERING.md`](./RESEARCH_AND_REVERSE_ENGINEERING.md) — AirConsole behavioral reference notes
-- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — system design, events, security, game bridge
-- [`HOW_TO_ADD_GAMES.md`](./HOW_TO_ADD_GAMES.md) — game package/SDK guide
+- [RESEARCH_AND_REVERSE_ENGINEERING.md](./RESEARCH_AND_REVERSE_ENGINEERING.md)
+- [ARCHITECTURE.md](./ARCHITECTURE.md)
+- [HOW_TO_ADD_GAMES.md](./HOW_TO_ADD_GAMES.md)
 
-## Security notes
+## License / note
 
-- Socket payloads validated with Zod; API/session/admin rate limits enabled.
-- Display token cannot control room actions.
-- Admin cookie is HttpOnly/signed; admin password/config via env.
-- Uploaded images are MIME-checked (SVG rejected) and served with `nosniff` + restrictive CSP.
-- Game iframes are sandboxed and communicate only via the narrow postMessage bridge.
-
-## Notes
-
-- Sessions are in-memory for realtime play; DB stores metadata/history/stats. A server restart drops active live rooms.
-- SQLite is the default local DB for zero setup. The schema is simple and can be ported to Postgres later.
+Original project. No AirConsole proprietary source, APIs, or assets are used.
