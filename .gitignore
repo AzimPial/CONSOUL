@@ -7,3 +7,6 @@ server/uploads/
 test-results/
 playwright-report/
 *.log
+
+# Vercel build output copy
+/dist
