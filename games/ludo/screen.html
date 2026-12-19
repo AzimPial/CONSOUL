@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ludo Royale — consoul</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Nunito:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --red: #ff4d5e;
+        --green: #22e07a;
+        --yellow: #ffc53d;
+        --blue: #4d8dff;
+        --ink: #080808;
+        --panel: #101613;
+        --line: rgba(255, 255, 255, 0.08);
+        --paper: #f2f4f8;
+        --muted: rgba(242, 244, 248, 0.55);
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        background:
+          radial-gradient(70% 60% at 12% 0%, rgba(255, 197, 61, 0.13), transparent 60%),
+          radial-gradient(60% 50% at 92% 100%, rgba(77, 141, 255, 0.12), transparent 60%),
+          #080808;
+        color: var(--paper);
+        font-family: 'Lato', system-ui, sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+      #app { display: flex; height: 100vh; height: 100dvh; gap: 1.2vmin; padding: 1.6vmin; }
+      .stage { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
+      .board { position: relative; width: min(90vh, 100%); aspect-ratio: 1; }
+      .board-inner {
+        position: absolute; inset: 0; border-radius: 2.4vmin;
+        background: linear-gradient(160deg, #142019, #0b120e);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: 0 4vmin 10vmin -3vmin rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+      }
+      .yard {
+        position: absolute; width: 40%; height: 40%; border-radius: 2vmin;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        opacity: 0.9;
+      }
+      .yard::after {
+        content: ''; position: absolute; inset: 12%; border-radius: 1.4vmin;
+        border: 1px dashed rgba(255, 255, 255, 0.14);
+      }
+      .cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr); }
+      .cell { position: relative; margin: 1.5%; border-radius: 18%; }
+      .cell.track { background: rgba(255, 255, 255, 0.055); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03); }
+      .cell.start { background: var(--c); box-shadow: 0 0 1.4vmin -0.2vmin var(--c); }
+      .cell.lane { background: color-mix(in srgb, var(--c) 26%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+      .cell.centre { background: transparent; }
+      .centre-badge {
+        position: absolute; left: 40%; top: 40%; width: 20%; height: 20%;
+        border-radius: 1.6vmin; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 30% 20%, rgba(255, 197, 61, 0.45), rgba(255, 197, 61, 0.07) 70%);
+        border: 1px solid rgba(255, 197, 61, 0.45);
+        font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.1vmin; letter-spacing: 0.28em;
+        color: rgba(255, 197, 61, 0.9); text-transform: uppercase;
+      }
+      .centre-badge span { font-size: 2.4vmin; letter-spacing: 0; }
+      .token {
+        position: absolute; width: 4.4%; aspect-ratio: 1; border-radius: 50%;
+        transform: translate(-50%, -50%);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.35vmin; color: #07110b;
+        border: 0.35vmin solid rgba(8, 8, 8, 0.75);
+        transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), top 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s;
+        z-index: 5;
+        box-shadow: 0 0.5vmin 1.4vmin -0.4vmin rgba(0, 0, 0, 0.85);
+      }
+      .token.active { z-index: 8; box-shadow: 0 0 0 0.5vmin rgba(255, 255, 255, 0.16), 0 0 2.4vmin rgba(255, 255, 255, 0.28); }
+      .token.hidden { display: none; }
+
+      aside { width: 33vmin; min-width: 280px; max-width: 380px; display: flex; flex-direction: column; gap: 1.2vmin; }
+      .brand { display: flex; align-items: baseline; gap: 1vmin; }
+      .brand b { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 2.4vmin; letter-spacing: 0.02em; }
+      .brand span { font-size: 1.05vmin; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(255, 197, 61, 0.85); font-weight: 900; }
+      .turn-card {
+        border: 1px solid var(--line); background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+        border-radius: 1.8vmin; padding: 1.8vmin; display: flex; align-items: center; gap: 1.6vmin;
+      }
+      .turn-dot { width: 2.2vmin; height: 2.2vmin; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 2vmin currentColor; }
+      .turn-card p { margin: 0; }
+      .turn-label { font-size: 0.95vmin; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); font-weight: 900; }
+      .turn-name { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 2.1vmin; margin-top: 0.3vmin !important; }
+      .turn-hint { font-size: 1.2vmin; color: var(--muted); margin-top: 0.2vmin !important; }
+      .dice {
+        width: 7.4vmin; height: 7.4vmin; border-radius: 1.6vmin; background: #f2f4f8; margin-left: auto;
+        display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+        padding: 1.1vmin; gap: 0.35vmin; box-shadow: 0 1vmin 3vmin -1vmin rgba(0, 0, 0, 0.8); flex-shrink: 0;
+      }
+      .pip { border-radius: 50%; background: transparent; }
+      .pip.on { background: #131a16; }
+      .dice.rolling { animation: shake 0.16s linear infinite; }
+      @keyframes shake { 0% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } 100% { transform: rotate(-4deg) } }
+
+      .players { display: flex; flex-direction: column; gap: 0.7vmin; }
+      .player-row {
+        display: flex; align-items: center; gap: 1.2vmin; border-radius: 1.5vmin; padding: 1vmin 1.3vmin;
+        border: 1px solid transparent; transition: 0.25s;
+      }
+      .player-row.current { border-color: color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
+      .player-row.off { opacity: 0.45; }
+      .player-row .dot { width: 1.5vmin; height: 1.5vmin; border-radius: 50%; background: var(--c); box-shadow: 0 0 1.2vmin var(--c); }
+      .player-row .name { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.5vmin; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .player-row .home { font-size: 1.15vmin; color: var(--muted); font-weight: 700; }
+      .log {
+        flex: 1; min-height: 0; overflow: hidden; border-top: 1px solid var(--line); padding-top: 1vmin;
+        display: flex; flex-direction: column-reverse; gap: 0.5vmin;
+      }
+      .log p { margin: 0; font-size: 1.1vmin; line-height: 1.35; color: var(--muted); }
+      .log p:first-child { color: var(--paper); }
+      .overlay {
+        position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+        background: rgba(8, 8, 8, 0.82); backdrop-filter: blur(10px); z-index: 30;
+      }
+      .overlay.show { display: flex; }
+      .overlay-card {
+        width: min(90vw, 620px); border-radius: 3vmin; padding: 5vmin; text-align: center;
+        background: linear-gradient(160deg, #16211a, #0d1410); border: 1px solid rgba(255, 197, 61, 0.3);
+        box-shadow: 0 6vmin 14vmin -4vmin rgba(0, 0, 0, 0.9);
+      }
+      .overlay-card .eyebrow { font-size: 1.2vmin; letter-spacing: 0.4em; text-transform: uppercase; color: var(--yellow); font-weight: 900; }
+      .overlay-card h1 { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 5.4vmin; margin: 1.4vmin 0 0.6vmin; }
+      .overlay-card p { color: var(--muted); font-size: 1.6vmin; margin: 0; }
+      .overlay-card .scores { display: flex; justify-content: center; gap: 1.4vmin; margin-top: 3vmin; flex-wrap: wrap; }
+      .score-chip { border-radius: 1.4vmin; padding: 1.4vmin 2vmin; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--c); }
+      .score-chip b { display: block; font-family: 'Nunito', sans-serif; font-size: 2vmin; }
+      .score-chip span { font-size: 1.1vmin; color: var(--muted); }
+      .waiting { margin-top: 3vmin; font-size: 1.3vmin; color: rgba(255, 255, 255, 0.4); }
+      .empty { font-size: 1.4vmin; color: var(--muted); }
+      @media (max-width: 820px) and (orientation: portrait) {
+        body { overflow: auto; }
+        #app { flex-direction: column; height: auto; min-height: 100dvh; }
+        aside { width: 100%; max-width: none; }
+        .board { width: min(94vw, 520px); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="stage">
+        <div class="board">
+          <div class="board-inner">
+            <div class="yard" style="left: 0; top: 60%; background: rgba(255, 77, 94, 0.1)"></div>
+            <div class="yard" style="left: 0; top: 0; background: rgba(34, 224, 122, 0.1)"></div>
+            <div class="yard" style="left: 60%; top: 0; background: rgba(255, 197, 61, 0.1)"></div>
+            <div class="yard" style="left: 60%; top: 60%; background: rgba(77, 141, 255, 0.1)"></div>
+            <div class="cells" id="cells"></div>
+            <div class="centre-badge">Home<span>★</span></div>
+            <div id="tokens"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="brand"><b>Ludo Royale</b><span>consoul</span></div>
+
+        <div class="turn-card">
+          <div class="turn-dot" id="turnDot" style="background: #444; color: #444"></div>
+          <div style="min-width: 0">
+            <p class="turn-label" id="turnLabel">Waiting</p>
+            <p class="turn-name" id="turnName">Players joining…</p>
+            <p class="turn-hint" id="turnHint">The round starts with the console.</p>
+          </div>
+          <div class="dice" id="dice"></div>
+        </div>
+
+        <div class="players" id="players"></div>
+        <div class="log" id="log"></div>
+      </aside>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="overlay-card">
+        <p class="eyebrow">Round over</p>
+        <h1 id="winnerName">—</h1>
+        <p id="winnerLine">Brought all four tokens home.</p>
+        <div class="scores" id="scores"></div>
+        <p class="waiting">Waiting for the host to start another round…</p>
+      </div>
+    </div>
+
+    <script src="/sdk/consoul.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var SLOT_COLORS = ['#FF4D5E', '#22E07A', '#FFC53D', '#4D8DFF'];
+        var SLOT_NAMES = ['Red', 'Green', 'Yellow', 'Blue'];
+
+        var PATH = [
+          [6, 13], [6, 12], [6, 11], [6, 10], [6, 9], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8],
+          [0, 8], [0, 7], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 5], [6, 4],
+          [6, 3], [6, 2], [6, 1], [6, 0], [7, 0], [8, 0], [8, 1], [8, 2], [8, 3], [8, 4],
+          [8, 5], [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [14, 6], [14, 7], [14, 8],
+          [13, 8], [12, 8], [11, 8], [10, 8], [9, 8], [8, 9], [8, 10], [8, 11], [8, 12],
+          [8, 13], [8, 14], [7, 14], [6, 14],
+        ];
+
+        var STARTS = [0, 13, 26, 39];
+
+        var LANES = [
+          [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]],
+          [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]],
+          [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]],
+          [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]],
+        ];
+
+        var YARD_SPOTS = [
+          [[1.6, 10.4], [3.4, 10.4], [1.6, 12.4], [3.4, 12.4]],
+          [[1.6, 1.6], [3.4, 1.6], [1.6, 3.4], [3.4, 3.4]],
+          [[10.6, 1.6], [12.4, 1.6], [10.6, 3.4], [12.4, 3.4]],
+          [[10.6, 10.6], [12.4, 10.6], [10.6, 12.4], [12.4, 12.4]],
+        ];
+
+        var HOME_ANCHORS = [
+          [7, 7.85], [6.15, 7], [7, 6.15], [7.85, 7],
+        ];
+        var HOME_OFFSETS = [
+          [-0.24, -0.16], [0.24, -0.16], [-0.24, 0.2], [0.24, 0.2],
+        ];
+
+        var SAFE = new Set(STARTS);
+
+        var cellsEl = document.getElementById('cells');
+        var tokensEl = document.getElementById('tokens');
+        var diceEl = document.getElementById('dice');
+        var logEl = document.getElementById('log');
+        var playersEl = document.getElementById('players');
+        var turnDot = document.getElementById('turnDot');
+        var turnLabel = document.getElementById('turnLabel');
+        var turnName = document.getElementById('turnName');
+        var turnHint = document.getElementById('turnHint');
+        var overlay = document.getElementById('overlay');
+
+        var game = null;
+        var lastStatus = null;
+        var tokenEls = {};
+        var skipTimer = null;
+
+        function clearSkip() {
+          if (skipTimer) {
+            clearTimeout(skipTimer);
+            skipTimer = null;
+          }
+        }
+
+        // A phone that drops mid-turn should not freeze the table.
+        // Give it a few seconds to come back, then pass the turn.
+        function maybeSkipOffline() {
+          if (!game || game.phase === 'over') return;
+          var player = current();
+          if (!player) return;
+          if (player.connected) {
+            clearSkip();
+            return;
+          }
+          if (skipTimer) return;
+          skipTimer = setTimeout(function () {
+            skipTimer = null;
+            if (!game || game.phase === 'over') return;
+            var still = current();
+            if (still && still.id === player.id && !still.connected) {
+              log(player.name + ' was offline — turn passed');
+              endTurn(true);
+            }
+          }, 6000);
+        }
+
+        /* ── board ─────────────────────────────────────────────── */
+        function buildBoard() {
+          cellsEl.innerHTML = '';
+          var startSet = {};
+          STARTS.forEach(function (idx, slot) {
+            startSet[idx] = SLOT_COLORS[slot];
+          });
+          var laneMap = {};
+          LANES.forEach(function (lane, slot) {
+            lane.forEach(function (coord) {
+              laneMap[coord[0] + ',' + coord[1]] = SLOT_COLORS[slot];
+            });
+          });
+          var trackMap = {};
+          PATH.forEach(function (c) {
+            trackMap[c[0] + ',' + c[1]] = true;
+          });
+
+          for (var y = 0; y < 15; y += 1) {
+            for (var x = 0; x < 15; x += 1) {
+              var cell = document.createElement('div');
+              cell.className = 'cell';
+              var key = x + ',' + y;
+              if (laneMap[key]) {
+                cell.className += ' lane';
+                cell.style.setProperty('--c', laneMap[key]);
+              } else if (trackMap[key]) {
+                cell.className += ' track';
+                if (startSet[PATH.findIndex(function (c) { return c[0] === x && c[1] === y; })]) {
+                  var color = startSet[PATH.findIndex(function (c) { return c[0] === x && c[1] === y; })];
+                  cell.className += ' start';
+                  cell.style.setProperty('--c', color);
+                }
+              } else if (x >= 6 && x <= 8 && y >= 6 && y <= 8) {
+                cell.className += ' centre';
+              } else {
+                cell.style.opacity = '0';
+              }
+              cellsEl.appendChild(cell);
+            }
+          }
+        }
+
+        function pct(value) {
+          return ((value + 0.5) / 15) * 100;
+        }
+
+        function positionFor(slot, tokenIndex, progress) {
+          if (progress === -1) return YARD_SPOTS[slot][tokenIndex];
+          if (progress >= 57) {
+            var anchor = HOME_ANCHORS[slot];
+            var offset = HOME_OFFSETS[tokenIndex];
+            return [anchor[0] + offset[0], anchor[1] + offset[1]];
+          }
+          if (progress >= 52) return LANES[slot][progress - 52];
+          var idx = (STARTS[slot] + progress) % 52;
+          return PATH[idx];
+        }
+
+        /* ── round setup ───────────────────────────────────────── */
+        function startRound(list) {
+          clearSkip();
+          game = {
+            players: (list || []).slice(0, 4).map(function (p) {
+              return {
+                id: p.id,
+                name: p.name,
+                seat: p.seat,
+                slot: p.seat % 4,
+                tokens: [-1, -1, -1, -1],
+                connected: p.connected !== false,
+              };
+            }),
+            turn: 0,
+            dice: null,
+            phase: 'idle',
+            movable: [],
+            over: false,
+            log: [],
+          };
+          overlay.classList.remove('show');
+          tokensEl.innerHTML = '';
+          tokenEls = {};
+          game.players.forEach(function (p) {
+            p.tokens.forEach(function (_, index) {
+              var el = document.createElement('div');
+              el.className = 'token';
+              el.style.background = SLOT_COLORS[p.slot];
+              el.textContent = String(index + 1);
+              tokensEl.appendChild(el);
+              tokenEls[p.id + ':' + index] = el;
+            });
+          });
+          log('Round started — ' + game.players.length + ' players');
+          sync();
+        }
+
+        function mergePlayers(list) {
+          if (!game) {
+            startRound(list);
+            return;
+          }
+          if (game.over) return;
+          var currentId = game.players[game.turn] ? game.players[game.turn].id : null;
+          var existing = {};
+          game.players.forEach(function (p) {
+            existing[p.id] = p;
+          });
+          var next = [];
+          (list || []).forEach(function (p) {
+            var found = existing[p.id];
+            if (found) {
+              found.name = p.name;
+              found.connected = p.connected !== false;
+              next.push(found);
+              delete existing[p.id];
+            } else {
+              var fresh = {
+                id: p.id, name: p.name, seat: p.seat, slot: p.seat % 4,
+                tokens: [-1, -1, -1, -1], connected: p.connected !== false,
+              };
+              next.push(fresh);
+              fresh.tokens.forEach(function (_, index) {
+                var el = document.createElement('div');
+                el.className = 'token';
+                el.style.background = SLOT_COLORS[fresh.slot];
+                el.textContent = String(index + 1);
+                tokensEl.appendChild(el);
+                tokenEls[fresh.id + ':' + index] = el;
+              });
+            }
+          });
+          Object.keys(existing).forEach(function (id) {
+            for (var i = 0; i < 4; i += 1) {
+              var el = tokenEls[id + ':' + i];
+              if (el) el.remove();
+              delete tokenEls[id + ':' + i];
+            }
+          });
+          game.players = next;
+          var idx = -1;
+          for (var i = 0; i < next.length; i += 1) if (next[i].id === currentId) idx = i;
+          game.turn = idx >= 0 ? idx : 0;
+          if (game.players.length < 2 && game.phase !== 'over') {
+            game.phase = 'idle';
+          }
+          sync();
+        }
+
+        /* ── helpers ───────────────────────────────────────────── */
+        function current() {
+          return game && game.players[game.turn] ? game.players[game.turn] : null;
+        }
+
+        function movableFor(player, dice) {
+          var out = [];
+          player.tokens.forEach(function (value, index) {
+            if (value === -1) {
+              if (dice === 6) out.push(index);
+            } else if (value < 57 && value + dice <= 57) {
+              out.push(index);
+            }
+          });
+          return out;
+        }
+
+        function log(message) {
+          if (!game) return;
+          game.log.push(message);
+          if (game.log.length > 8) game.log.shift();
+          renderLog();
+        }
+
+        function renderLog() {
+          logEl.innerHTML = '';
+          game.log.slice().reverse().forEach(function (entry) {
+            var p = document.createElement('p');
+            p.textContent = entry;
+            logEl.appendChild(p);
+          });
+        }
+
+        /* ── rendering ─────────────────────────────────────────── */
+        function renderTokens() {
+          if (!game) return;
+          var lastStatus = {};
+          game.players.forEach(function (p) {
+            p.tokens.forEach(function (value, index) {
+              var el = tokenEls[p.id + ':' + index];
+              if (!el) return;
+              var pos = positionFor(p.slot, index, value);
+              var key = pos[0] + ',' + pos[1];
+              lastStatus[key] = (lastStatus[key] || 0) + 1;
+              var n = lastStatus[key];
+              var angle = n * 1.7;
+              var dx = n > 1 ? Math.cos(angle) * 0.14 : 0;
+              var dy = n > 1 ? Math.sin(angle) * 0.14 : 0;
+              el.style.left = pct(pos[0] + dx) + '%';
+              el.style.top = pct(pos[1] + dy) + '%';
+              var isTurn = current() && current().id === p.id;
+              el.classList.toggle('active', Boolean(isTurn) && game.phase !== 'over');
+              el.style.borderColor = p.connected ? 'rgba(8,8,8,0.78)' : 'rgba(255,197,61,0.9)';
+            });
+          });
+        }
+
+        function renderDice(value, rolling) {
+          var faces = {
+            1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
+          };
+          var on = faces[value] || [];
+          var html = '';
+          for (var i = 0; i < 9; i += 1) {
+            html += '<span class="pip' + (on.indexOf(i) >= 0 ? ' on' : '') + '"></span>';
+          }
+          diceEl.innerHTML = html;
+          diceEl.classList.toggle('rolling', Boolean(rolling));
+        }
+
+        function renderPlayers() {
+          playersEl.innerHTML = '';
+          game.players.forEach(function (p) {
+            var row = document.createElement('div');
+            row.className = 'player-row';
+            row.style.setProperty('--c', SLOT_COLORS[p.slot]);
+            if (current() && current().id === p.id && game.phase !== 'over') row.className += ' current';
+            if (!p.connected) row.className += ' off';
+            var home = p.tokens.filter(function (t) { return t === 57; }).length;
+            row.innerHTML =
+              '<span class="dot"></span><span class="name">' + escapeHtml(p.name) + '</span>' +
+              '<span class="home">' + home + '/4 home</span>';
+            playersEl.appendChild(row);
+          });
+        }
+
+        function renderStatus() {
+          if (!game) return;
+          var p = current();
+          if (!p) return;
+          var color = SLOT_COLORS[p.slot];
+          turnDot.style.background = color;
+          turnDot.style.color = color;
+
+          if (game.phase === 'over') {
+            turnLabel.textContent = 'Round complete';
+            turnName.textContent = p.name + ' wins';
+            turnHint.textContent = 'Waiting for the host…';
+            return;
+          }
+          if (!p.connected) {
+            turnLabel.textContent = 'Turn skipped';
+            turnName.textContent = p.name + ' is offline';
+            turnHint.textContent = 'Passing to the next player…';
+            return;
+          }
+          if (game.phase === 'idle') {
+            turnLabel.textContent = 'Now playing';
+            turnName.textContent = p.name;
+            turnHint.textContent = 'Roll the dice on your phone.';
+          } else if (game.phase === 'rolling') {
+            turnLabel.textContent = 'Rolling';
+            turnName.textContent = p.name;
+            turnHint.textContent = 'Dice in the air…';
+          } else if (game.phase === 'moving') {
+            turnLabel.textContent = 'Choose a token';
+            turnName.textContent = p.name;
+            turnHint.textContent = 'Pick one on your phone (' + game.dice + ').';
+          } else if (game.phase === 'waiting') {
+            turnLabel.textContent = 'No moves';
+            turnName.textContent = p.name;
+            turnHint.textContent = 'Passing to the next player…';
+          }
+        }
+
+        function render() {
+          if (!game) return;
+          renderTokens();
+          renderPlayers();
+          renderStatus();
+          renderDice(game.dice, game.phase === 'rolling');
+        }
+
+        function escapeHtml(value) {
+          return String(value).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+
+        /* ── state to controllers ──────────────────────────────── */
+        function sync() {
+          if (!game) return;
+          var p = current();
+          var perPlayer = {};
+          game.players.forEach(function (player) {
+            var isTurn = Boolean(p) && p.id === player.id && game.phase !== 'over';
+            var message = '';
+            if (game.phase === 'over') message = 'Round over';
+            else if (!player.connected) message = 'You are offline';
+            else if (!isTurn) message = 'Waiting for ' + (p ? p.name : 'the next player');
+            else if (game.phase === 'idle') message = 'Your turn — roll!';
+            else if (game.phase === 'rolling') message = 'Rolling…';
+            else if (game.phase === 'moving') message = 'Pick a token to move';
+            else if (game.phase === 'waiting') message = 'No moves — passing…';
+
+            perPlayer[player.id] = {
+              isTurn: isTurn,
+              phase: game.phase,
+              dice: isTurn ? game.dice : null,
+              movable: isTurn && game.phase === 'moving' ? game.movable.slice() : [],
+              positions: player.tokens.slice(),
+              canRoll: isTurn && game.phase === 'idle',
+              message: message,
+              turnName: p ? p.name : null,
+              home: player.tokens.filter(function (t) { return t === 57; }).length,
+            };
+          });
+
+          Consoul.setState({
+            shared: {
+              phase: game.phase,
+              turnName: p ? p.name : null,
+              dice: game.dice,
+            },
+            perPlayer: perPlayer,
+          });
+          render();
+          maybeSkipOffline();
+        }
+
+        /* ── game actions ──────────────────────────────────────── */
+        function roll() {
+          if (!game || game.phase !== 'idle') return;
+          var player = current();
+          if (!player || !player.connected) return;
+          game.phase = 'rolling';
+          game.dice = null;
+          sync();
+
+          var ticks = 0;
+          var spin = setInterval(function () {
+            ticks += 1;
+            renderDice(1 + Math.floor(Math.random() * 6), true);
+            if (ticks > 9) {
+              clearInterval(spin);
+              var value = 1 + Math.floor(Math.random() * 6);
+              game.dice = value;
+              var moves = movableFor(player, value);
+              log(player.name + ' rolled ' + value);
+              if (moves.length === 0) {
+                game.phase = 'waiting';
+                sync();
+                setTimeout(function () {
+                  if (game && game.phase === 'waiting') endTurn(true);
+                }, 1200);
+              } else if (moves.length === 1) {
+                game.phase = 'moving';
+                game.movable = moves;
+                sync();
+                setTimeout(function () {
+                  if (game && game.phase === 'moving') moveToken(moves[0]);
+                }, 520);
+              } else {
+                game.phase = 'moving';
+                game.movable = moves;
+                sync();
+              }
+            }
+          }, 70);
+        }
+
+        function moveToken(index) {
+          if (!game || game.phase !== 'moving' || game.movable.indexOf(index) < 0) return;
+          var player = current();
+          if (!player) return;
+          var value = player.tokens[index];
+          if (value === -1) {
+            player.tokens[index] = 0;
+          } else {
+            player.tokens[index] = value + game.dice;
+          }
+
+          var captured = false;
+          var progress = player.tokens[index];
+          if (progress <= 51) {
+            var absolute = (STARTS[player.slot] + progress) % 52;
+            if (!SAFE.has(absolute)) {
+              game.players.forEach(function (other) {
+                if (other.id === player.id) return;
+                other.tokens.forEach(function (otherValue, otherIndex) {
+                  if (otherValue >= 0 && otherValue <= 51) {
+                    var otherAbs = (STARTS[other.slot] + otherValue) % 52;
+                    if (otherAbs === absolute) {
+                      other.tokens[otherIndex] = -1;
+                      captured = true;
+                      log(player.name + ' sent ' + other.name + ' home!');
+                    }
+                  }
+                });
+              });
+            }
+          }
+
+          game.movable = [];
+          render();
+
+          var allHome = player.tokens.every(function (t) { return t === 57; });
+          if (allHome) {
+            finish(player);
+            return;
+          }
+
+          var extra = game.dice === 6 || captured;
+          if (extra) {
+            game.phase = 'idle';
+            game.dice = game.dice;
+            log(player.name + ' gets another roll');
+            sync();
+          } else {
+            endTurn(true);
+          }
+        }
+
+        function endTurn(advance) {
+          if (!game) return;
+          game.phase = 'idle';
+          game.movable = [];
+          game.dice = null;
+          if (advance && game.players.length > 0) {
+            game.turn = (game.turn + 1) % game.players.length;
+            var guard = 0;
+            while (game.players.length > 1 && !game.players[game.turn].connected && guard < 8) {
+              game.turn = (game.turn + 1) % game.players.length;
+              guard += 1;
+            }
+          }
+          sync();
+        }
+
+        function finish(player) {
+          clearSkip();
+          game.phase = 'over';
+          game.over = true;
+          render();
+          setTimeout(function () {
+            document.getElementById('winnerName').textContent = player.name;
+            document.getElementById('winnerName').style.color = SLOT_COLORS[player.slot];
+            var scoresEl = document.getElementById('scores');
+            scoresEl.innerHTML = '';
+            game.players
+              .slice()
+              .sort(function (a, b) {
+                return scoreOf(b) - scoreOf(a);
+              })
+              .forEach(function (p) {
+                var chip = document.createElement('div');
+                chip.className = 'score-chip';
+                chip.style.setProperty('--c', SLOT_COLORS[p.slot]);
+                chip.innerHTML =
+                  '<b>' + escapeHtml(p.name) + '</b><span>' + scoreOf(p) + ' pts · ' +
+                  p.tokens.filter(function (t) { return t === 57; }).length + ' home</span>';
+                scoresEl.appendChild(chip);
+              });
+            overlay.classList.add('show');
+          }, 500);
+
+          Consoul.gameOver({
+            winnerPlayerId: player.id,
+            winnerName: player.name,
+            summary: player.name + ' brought all four tokens home.',
+            scores: game.players.map(function (p) {
+              return { playerId: p.id, name: p.name, score: scoreOf(p) };
+            }),
+          });
+          sync();
+        }
+
+        function scoreOf(player) {
+          var home = player.tokens.filter(function (t) { return t === 57; }).length;
+          var progress = player.tokens.reduce(function (sum, t) { return sum + Math.max(0, t); }, 0);
+          return home * 100 + progress;
+        }
+
+        /* ── inputs ────────────────────────────────────────────── */
+        function handleInput(event) {
+          if (!game || game.phase === 'over') return;
+          var player = current();
+          if (!player || !event || event.playerId !== player.id) return;
+          var input = event.input || {};
+          if (input.type !== 'button') return;
+          if (input.button === 'roll') {
+            roll();
+          } else if (input.button === 'token') {
+            var index = Number(input.payload && input.payload.index);
+            if (Number.isInteger(index)) moveToken(index);
+          }
+        }
+
+        /* ── SDK wiring ────────────────────────────────────────── */
+        buildBoard();
+        renderDice(null, false);
+
+        Consoul.screen({
+          onInit: function (payload) {
+            lastStatus = payload.status;
+            startRound(payload.players);
+          },
+          onState: function (payload) {
+            if (!game) {
+              startRound(payload.players);
+              lastStatus = payload.status;
+              return;
+            }
+            mergePlayers(payload.players);
+            if (payload.status === 'playing' && lastStatus && lastStatus !== 'playing') {
+              startRound(payload.players);
+            }
+            lastStatus = payload.status;
+          },
+          onInput: handleInput,
+          onPlayerJoin: function () {},
+          onPlayerLeave: function () {},
+        });
+      })();
+    </script>
+  </body>
+</html>

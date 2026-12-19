@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#080808" />
+    <title>Lane Dash — controller</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Nunito:wght@800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root { --cyan:#4de0ff; --gold:#ffc53d; --paper:#f2f4f8; --muted:rgba(242,244,248,.55); }
+      * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+      html,body { margin:0; height:100%; overscroll-behavior:none; overflow:hidden; user-select:none; }
+      body {
+        background:radial-gradient(90% 60% at 50% 0%,rgba(77,224,255,.12),transparent 62%),#080808;
+        color:var(--paper); font-family:'Lato',system-ui,sans-serif;
+        display:flex; align-items:center; justify-content:center; padding:16px;
+      }
+      #app { width:min(420px,100%); height:min(720px,100%); display:flex; flex-direction:column; }
+      .brand { display:flex; justify-content:space-between; align-items:baseline; }
+      .brand b { font-family:'Nunito',sans-serif; font-weight:900; font-size:25px; letter-spacing:.02em; }
+      .brand span { color:var(--cyan); font-size:10px; font-weight:900; letter-spacing:.28em; }
+      .screen {
+        flex:1; min-height:0; margin:16px 0; border-radius:22px; border:1px solid rgba(255,255,255,.09);
+        background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+        display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:22px;
+      }
+      .phase { font-size:11px; font-weight:900; letter-spacing:.3em; text-transform:uppercase; color:var(--cyan); }
+      .distance { font-family:'Nunito',sans-serif; font-weight:900; font-size:clamp(56px,18vw,86px); line-height:1; margin-top:12px; }
+      .unit { color:var(--muted); font-size:13px; letter-spacing:.2em; text-transform:uppercase; }
+      .message { margin-top:22px; color:var(--muted); font-size:14px; min-height:40px; }
+      .lane { margin-top:6px; color:var(--cyan); font-size:12px; font-weight:900; letter-spacing:.16em; }
+      .best { margin-top:6px; color:var(--gold); font-size:12px; font-weight:900; letter-spacing:.12em; }
+      .controls { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      button {
+        min-height:76px; border-radius:18px; border:1px solid rgba(255,255,255,.12);
+        background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+        color:var(--paper); font-family:'Nunito',sans-serif; font-weight:900; font-size:21px; letter-spacing:.06em;
+        transition:transform .08s,background .15s,border-color .15s;
+      }
+      button:active { transform:scale(.96); background:rgba(77,224,255,.16); border-color:rgba(77,224,255,.5); }
+      button:disabled { opacity:.35; transform:none; }
+      .note { margin-top:12px; text-align:center; font-size:11px; color:rgba(242,244,248,.4); }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="brand"><b>LANE DASH</b><span>SOLO DRIVE</span></div>
+      <div class="screen">
+        <div class="phase" id="phase">WAITING</div>
+        <div class="distance" id="distance">0</div>
+        <div class="unit">metres</div>
+        <div class="message" id="message">Waiting for the host phone…</div>
+        <div class="lane" id="lane">LANE 2</div>
+        <div class="best" id="best"></div>
+      </div>
+      <div class="controls">
+        <button id="left" type="button">← LEFT</button>
+        <button id="right" type="button">RIGHT →</button>
+      </div>
+      <div class="note">Watch the big screen. Dodge the coloured cars.</div>
+    </div>
+    <script src="/sdk/consoul.js"></script>
+    <script>
+      (function () {
+        var phaseEl = document.getElementById('phase');
+        var distanceEl = document.getElementById('distance');
+        var messageEl = document.getElementById('message');
+        var laneEl = document.getElementById('lane');
+        var bestEl = document.getElementById('best');
+        var left = document.getElementById('left');
+        var right = document.getElementById('right');
+
+        function apply(state) {
+          state = state || {};
+          phaseEl.textContent = (state.phase || 'idle').toUpperCase();
+          distanceEl.textContent = String(state.distance || 0);
+          messageEl.textContent = state.message || '';
+          laneEl.textContent = typeof state.lane === 'number'
+            ? 'LANE  ' + (state.lane + 1) + ' / 3'
+            : 'LANE  —';
+          bestEl.textContent = state.best ? 'BEST  ' + state.best + ' m' : '';
+          var can = !!state.canSteer;
+          left.disabled = !can; right.disabled = !can;
+        }
+
+        function send(button) {
+          Consoul.sendInput({ type:'button', button:button });
+          Consoul.haptic && Consoul.haptic(10);
+        }
+        left.addEventListener('click', function () { send('left'); });
+        right.addEventListener('click', function () { send('right'); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft') send('left');
+          if (e.key === 'ArrowRight') send('right');
+        });
+
+        Consoul.controller({
+          onInit: function (payload) { apply(payload.control); },
+          onControl: function (state) { apply(state); },
+        });
+      })();
+    </script>
+  </body>
+</html>

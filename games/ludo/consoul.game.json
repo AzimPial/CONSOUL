@@ -1,0 +1,15 @@
+{
+  "id": "ludo",
+  "title": "Ludo Royale",
+  "tagline": "Roll, race and send your rivals home.",
+  "description": "A four-player race around the board. Roll a six to leave the yard, land on a rival to send them back, and bring all four tokens home first.\n\nOne phone per player. The screen handles the board, the dice and the rules — your phone only shows what you can do next.",
+  "category": "board",
+  "categoryName": "Board",
+  "players": { "min": 2, "max": 4 },
+  "orientation": "landscape",
+  "controllerType": "custom",
+  "cover": "/games/ludo/cover.svg",
+  "hero": "/games/ludo/hero.svg",
+  "accent": "#FFC53D",
+  "featured": true
+}

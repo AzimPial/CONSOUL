@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1821"/><stop offset="1" stop-color="#05090e"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152935"/><stop offset="1" stop-color="#22404f"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g opacity="0.25" fill="#4de0ff">
+    <circle cx="250" cy="180" r="3"/><circle cx="480" cy="110" r="2"/><circle cx="1320" cy="200" r="3"/><circle cx="1100" cy="90" r="2"/><circle cx="780" cy="150" r="2"/>
+  </g>
+  <path d="M520 900 L745 350 L855 350 L1080 900 Z" fill="url(#r)"/>
+  <g stroke="#eaf6ff" stroke-width="8" opacity="0.75">
+    <path d="M800 370 l6 46" stroke-width="4"/><path d="M790 455 l14 72"/><path d="M772 575 l24 104"/><path d="M744 730 l42 170"/>
+  </g>
+  <g transform="translate(800 690)">
+    <rect x="-60" y="-130" width="120" height="250" rx="32" fill="#ffc53d"/>
+    <rect x="-44" y="-92" width="88" height="70" rx="18" fill="#0b151c"/>
+    <rect x="-52" y="82" width="104" height="30" rx="14" fill="#d99a1d"/>
+  </g>
+  <text x="90" y="180" fill="#f2f4f8" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="112">LANE DASH</text>
+  <text x="98" y="245" fill="#4de0ff" font-family="Lato,Arial,sans-serif" font-weight="700" font-size="34" letter-spacing="10">DODGE. DRIVE. REPEAT.</text>
+</svg>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#080808" />
+    <title>Ludo Royale — controller</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Nunito:wght@800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --accent: #ffc53d;
+        --player: #06f78a;
+        --paper: #f2f4f8;
+        --muted: rgba(242, 244, 248, 0.55);
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; height: 100%; overscroll-behavior: none; }
+      body {
+        background:
+          radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--player) 16%, transparent), transparent 65%),
+          #080808;
+        color: var(--paper);
+        font-family: 'Lato', system-ui, sans-serif;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+      #app {
+        display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+        padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .brand { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 15px; letter-spacing: 0.02em; }
+      .brand span { color: var(--accent); }
+      .who {
+        display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px; padding: 4px 10px 4px 4px; background: rgba(255, 255, 255, 0.04);
+      }
+      .who .avatar {
+        width: 26px; height: 26px; border-radius: 50%; background: var(--player);
+        display: flex; align-items: center; justify-content: center;
+        font-family: 'Nunito', sans-serif; font-weight: 900; color: #080808; font-size: 13px;
+        box-shadow: 0 0 18px -4px var(--player);
+      }
+      .who b { font-family: 'Nunito', sans-serif; font-size: 13px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 8px 0; min-height: 0; text-align: center; }
+
+      .status { font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); font-weight: 900; }
+      .status.turn { color: var(--player); }
+      .message { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 30px; line-height: 1.08; margin: 0; max-width: 320px; text-wrap: balance; }
+      .sub { font-size: 13px; color: var(--muted); margin: 0; max-width: 300px; line-height: 1.45; }
+
+      .dice {
+        width: 86px; height: 86px; border-radius: 20px; background: #f2f4f8; color: #131a16;
+        display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+        gap: 5px; padding: 13px; box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.9);
+        transition: transform 0.25s;
+      }
+      .dice.rolling { animation: shake 0.16s linear infinite; }
+      .dice.idle { opacity: 0.28; }
+      @keyframes shake { 0% { transform: rotate(-5deg) scale(1.02) } 50% { transform: rotate(5deg) } 100% { transform: rotate(-5deg) scale(1.02) } }
+      .pip { border-radius: 50%; background: transparent; }
+      .pip.on { background: #131a16; }
+
+      .actions { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+      .big {
+        width: 100%; border: 0; border-radius: 24px; padding: 26px; cursor: pointer;
+        font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 26px; color: #080808;
+        background: var(--player); box-shadow: 0 22px 60px -20px var(--player);
+        transition: transform 0.12s, filter 0.2s; touch-action: manipulation;
+      }
+      .big:active { transform: scale(0.975); filter: brightness(1.08); }
+      .big[disabled] { opacity: 0.4; }
+      .tokens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .token-btn {
+        border-radius: 20px; padding: 20px 12px; border: 1px solid rgba(255, 255, 255, 0.13);
+        background: rgba(255, 255, 255, 0.05); color: var(--paper); cursor: pointer;
+        font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 17px;
+        display: flex; flex-direction: column; gap: 3px; align-items: center;
+        transition: 0.15s; touch-action: manipulation;
+      }
+      .token-btn:active { transform: scale(0.97); background: color-mix(in srgb, var(--player) 24%, transparent); }
+      .token-btn small { font-family: 'Lato', sans-serif; font-weight: 700; font-size: 11px; color: var(--muted); }
+
+      .hint {
+        width: 100%; max-width: 380px; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, 0.13);
+        padding: 14px; font-size: 12px; color: var(--muted); line-height: 1.45;
+      }
+      .pulse { animation: pulse 2.4s infinite; }
+      @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--player) 40%, transparent) } 50% { box-shadow: 0 0 0 14px transparent } }
+
+      footer { display: flex; justify-content: center; gap: 6px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.28); }
+      .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--player); margin-top: 3px; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <div class="brand">Ludo <span>Royale</span></div>
+        <div class="who">
+          <span class="avatar" id="avatar">?</span>
+          <b id="name">Player</b>
+        </div>
+      </header>
+
+      <main>
+        <p class="status" id="status">Connecting</p>
+        <h1 class="message" id="message">Get ready…</h1>
+        <p class="sub" id="sub">Your controller will wake up when the round starts.</p>
+        <div class="dice idle" id="dice"></div>
+        <div class="actions" id="actions"></div>
+      </main>
+
+      <footer>
+        <span class="dot"></span>
+        <span>Consoul controller · keep this open</span>
+      </footer>
+    </div>
+
+    <script src="/sdk/consoul.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var me = null;
+        var control = null;
+        var lastTurn = null;
+
+        var avatarEl = document.getElementById('avatar');
+        var nameEl = document.getElementById('name');
+        var statusEl = document.getElementById('status');
+        var messageEl = document.getElementById('message');
+        var subEl = document.getElementById('sub');
+        var diceEl = document.getElementById('dice');
+        var actionsEl = document.getElementById('actions');
+
+        var FACES = {
+          1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
+        };
+
+        function setTheme(color) {
+          if (!color) return;
+          document.documentElement.style.setProperty('--player', color);
+        }
+
+        function renderDice(value, rolling) {
+          var on = FACES[value] || [];
+          var html = '';
+          for (var i = 0; i < 9; i += 1) {
+            html += '<span class="pip' + (on.indexOf(i) >= 0 ? ' on' : '') + '"></span>';
+          }
+          diceEl.innerHTML = html;
+          diceEl.classList.toggle('rolling', Boolean(rolling));
+          diceEl.classList.toggle('idle', !value && !rolling);
+        }
+
+        function button(label, sublabel, onClick, className) {
+          var el = document.createElement('button');
+          el.type = 'button';
+          el.className = className || 'big';
+          el.innerHTML = label + (sublabel ? '<small>' + sublabel + '</small>' : '');
+          el.addEventListener('click', onClick);
+          return el;
+        }
+
+        function tokenPosition(value) {
+          if (value === -1) return 'In the yard';
+          if (value >= 57) return 'Home';
+          if (value >= 52) return 'Home lane ' + (value - 51) + '/5';
+          return 'Track +' + value;
+        }
+
+        function apply(next) {
+          control = next || null;
+          actionsEl.innerHTML = '';
+
+          var color = me && me.color ? me.color.hex : '#06F78A';
+          setTheme(color);
+          if (me) {
+            avatarEl.textContent = (me.name || '?').slice(0, 1).toUpperCase();
+            nameEl.textContent = me.name;
+          }
+
+          if (!control) {
+            statusEl.textContent = 'Standby';
+            messageEl.textContent = 'Get ready…';
+            subEl.textContent = 'Your controller will wake up when the round starts.';
+            renderDice(null, false);
+            return;
+          }
+
+          // Only buzz when the turn actually moves to this phone, never on
+          // the first render (browsers block vibration without a gesture).
+          if (control.isTurn && lastTurn === false) {
+            Consoul.haptic && Consoul.haptic([18, 40, 18]);
+          }
+          lastTurn = Boolean(control.isTurn);
+
+          if (control.phase === 'over') {
+            statusEl.textContent = 'Round complete';
+            statusEl.className = 'status';
+            messageEl.textContent = 'Good game';
+            subEl.textContent = 'Waiting for the host to start another round.';
+            renderDice(control.dice, false);
+            return;
+          }
+
+          if (!control.isTurn) {
+            statusEl.textContent = 'Waiting';
+            statusEl.className = 'status';
+            messageEl.textContent = 'Talk your trash';
+            subEl.textContent = 'Waiting for ' + (control.turnName || 'the next player') + ' to play.';
+            renderDice(control.dice, false);
+            return;
+          }
+
+          statusEl.textContent = 'Your turn';
+          statusEl.className = 'status turn';
+
+          if (control.phase === 'rolling') {
+            messageEl.textContent = 'Rolling…';
+            subEl.textContent = 'Dice in the air.';
+            renderDice(control.dice, true);
+            return;
+          }
+
+          if (control.phase === 'moving') {
+            messageEl.textContent = 'Pick a token';
+            subEl.textContent = 'You rolled ' + control.dice + '. Choose a token to move ' + control.dice + '.';
+            renderDice(control.dice, false);
+            var grid = document.createElement('div');
+            grid.className = 'tokens';
+            var positions = control.positions || [];
+            (control.movable || []).forEach(function (index) {
+              var label = 'Token ' + (index + 1);
+              var btn = button(label, positions[index] ? tokenPosition(positions[index]) : '', function () {
+                Consoul.sendInput({ type: 'button', button: 'token', payload: { index: index } });
+                Consoul.haptic && Consoul.haptic(14);
+              }, 'token-btn');
+              grid.appendChild(btn);
+            });
+            actionsEl.appendChild(grid);
+            return;
+          }
+
+          if (control.phase === 'waiting') {
+            messageEl.textContent = 'No moves';
+            subEl.textContent = 'The dice had other plans. Passing to the next player.';
+            renderDice(control.dice, false);
+            return;
+          }
+
+          // idle — can roll
+          messageEl.textContent = 'Roll the dice';
+          subEl.textContent =
+            'Roll a 6 to leave the yard. Land on a rival to send them home. ' +
+            (control.home != null ? control.home + '/4 tokens home.' : '');
+          renderDice(control.dice, false);
+          var roll = button('ROLL', 'Tap to throw', function () {
+            Consoul.sendInput({ type: 'button', button: 'roll' });
+            Consoul.haptic && Consoul.haptic(16);
+            renderDice(null, true);
+          }, 'big pulse');
+          actionsEl.appendChild(roll);
+        }
+
+        renderDice(null, false);
+
+        Consoul.controller({
+          onInit: function (payload) {
+            me = payload.player;
+            apply(payload.control);
+          },
+          onControl: function (state) {
+            apply(state);
+          },
+        });
+      })();
+    </script>
+  </body>
+</html>

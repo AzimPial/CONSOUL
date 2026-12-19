@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(1100px 600px at 12% -10%, rgba(6, 247, 138, 0.09), transparent 60%),
+    radial-gradient(900px 500px at 88% 0%, rgba(77, 141, 255, 0.08), transparent 55%),
+    #080808;
+  font-family: 'Lato', system-ui, sans-serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(6, 247, 138, 0.3);
+}
+
+/* Slim, dark scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2e2e2e;
+  border-radius: 999px;
+  border: 2px solid #080808;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full font-display font-extrabold transition
+      duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply btn bg-accent px-7 py-3.5 text-[15px] text-ink-950 shadow-[0_18px_50px_-18px_rgba(6,247,138,0.75)]
+      hover:brightness-110 hover:shadow-[0_22px_60px_-18px_rgba(6,247,138,0.9)];
+  }
+  .btn-ghost {
+    @apply btn border border-white/15 bg-white/[0.03] px-6 py-3.5 text-[15px] text-paper hover:border-accent/60 hover:bg-accent/10;
+  }
+  .btn-quiet {
+    @apply btn px-4 py-2 text-sm text-muted hover:text-paper;
+  }
+  .btn-danger {
+    @apply btn border border-danger/40 bg-danger/10 px-6 py-3.5 text-[15px] text-danger hover:bg-danger/20;
+  }
+
+  .card {
+    @apply rounded-card border border-white/[0.07] bg-ink-850/80 shadow-lift backdrop-blur;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm
+      font-semibold text-muted transition hover:border-white/25 hover:text-paper;
+  }
+  .chip-active {
+    @apply border-accent/60 bg-accent/10 text-accent;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-white/10 bg-ink-900/80 px-5 py-4 font-display text-lg font-bold
+      text-paper outline-none transition placeholder:font-normal placeholder:text-white/25
+      focus:border-accent/60 focus:ring-4 focus:ring-accent/10;
+  }
+
+  .eyebrow {
+    @apply font-display text-xs font-black uppercase tracking-[0.28em] text-accent;
+  }
+
+  .h1 {
+    @apply font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl;
+  }
+  .h2 {
+    @apply font-display text-2xl font-black tracking-tight sm:text-3xl;
+  }
+  .h3 {
+    @apply font-display text-lg font-extrabold tracking-tight;
+  }
+  .body-dim {
+    @apply text-[15px] leading-relaxed text-muted;
+  }
+
+  .code-digits {
+    @apply font-display font-black tracking-[0.18em];
+    font-variant-numeric: tabular-nums;
+  }
+
+  .screen {
+    @apply flex min-h-[100dvh] flex-col;
+  }
+
+  .panel {
+    @apply card p-5 sm:p-7;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .no-scroll {
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  }
+  .grid-fade {
+    mask-image: radial-gradient(ellipse at center, black 45%, transparent 78%);
+  }
+}
+
+/* Console/TV area keeps 16:9 but shrinks gracefully */
+.stage-16x9 {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  max-height: calc(100dvh - 4.5rem);
+}
+
+/* Iframe shells never show a white flash */
+iframe {
+  background: #080808;
+  border: 0;
+}
+
+/* Mobile controller: kill pull-to-refresh and double-tap zoom */
+.controller-surface {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

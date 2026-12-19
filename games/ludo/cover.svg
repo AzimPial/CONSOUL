@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1a14"/>
+      <stop offset="0.55" stop-color="#08120e"/>
+      <stop offset="1" stop-color="#0a0d16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.2" r="0.75">
+      <stop offset="0" stop-color="#FFC53D" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFC53D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16241d"/>
+      <stop offset="1" stop-color="#0d1712"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+  <g opacity="0.12" stroke="#8fffd0" stroke-width="1">
+    <path d="M0 90h1280M0 180h1280M0 270h1280M0 360h1280M0 450h1280M0 540h1280M0 630h1280"/>
+    <path d="M90 0v720M180 0v720M270 0v720M360 0v720M450 0v720M540 0v720M630 0v720M720 0v720M810 0v720M900 0v720M990 0v720M1080 0v720"/>
+  </g>
+  <g transform="translate(760 90) rotate(8)">
+    <rect x="0" y="0" width="430" height="430" rx="46" fill="url(#board)" stroke="#2d4a3b" stroke-width="3"/>
+    <rect x="26" y="26" width="150" height="150" rx="26" fill="#22E07A" opacity="0.18"/>
+    <rect x="254" y="26" width="150" height="150" rx="26" fill="#FFC53D" opacity="0.2"/>
+    <rect x="26" y="254" width="150" height="150" rx="26" fill="#FF4D5E" opacity="0.2"/>
+    <rect x="254" y="254" width="150" height="150" rx="26" fill="#4D8DFF" opacity="0.2"/>
+    <g fill="#0b1410">
+      <rect x="186" y="26" width="58" height="378" rx="14"/>
+      <rect x="26" y="186" width="378" height="58" rx="14"/>
+    </g>
+    <g fill="#d7f8e7" opacity="0.55">
+      <circle cx="215" cy="60" r="7"/><circle cx="215" cy="120" r="7"/><circle cx="215" cy="180" r="7"/>
+      <circle cx="215" cy="240" r="7"/><circle cx="215" cy="300" r="7"/><circle cx="215" cy="360" r="7"/>
+      <circle cx="60" cy="215" r="7"/><circle cx="120" cy="215" r="7"/><circle cx="180" cy="215" r="7"/>
+      <circle cx="240" cy="215" r="7"/><circle cx="300" cy="215" r="7"/><circle cx="360" cy="215" r="7"/>
+    </g>
+    <circle cx="70" cy="70" r="22" fill="#22E07A"/>
+    <circle cx="330" cy="70" r="22" fill="#FFC53D"/>
+    <circle cx="70" cy="330" r="22" fill="#FF4D5E"/>
+    <circle cx="330" cy="330" r="22" fill="#4D8DFF"/>
+    <rect x="186" y="186" width="58" height="58" rx="12" fill="#FFC53D"/>
+  </g>
+  <g transform="translate(112 132)">
+    <text x="0" y="0" fill="#FFC53D" font-family="Nunito, sans-serif" font-weight="900" font-size="24" letter-spacing="8">CONSOUL ORIGINAL</text>
+    <text x="0" y="110" fill="#F2F4F8" font-family="Nunito, sans-serif" font-weight="900" font-size="116">LUDO</text>
+    <text x="0" y="222" fill="#F2F4F8" font-family="Nunito, sans-serif" font-weight="900" font-size="116" opacity="0.92">ROYALE</text>
+    <text x="0" y="290" fill="#9fb3a9" font-family="Lato, sans-serif" font-size="28">Roll. Race. Send them home.</text>
+  </g>
+  <g transform="translate(112 520)">
+    <g fill="#F2F4F8">
+      <circle cx="16" cy="16" r="16" fill="#FF4D5E"/>
+      <circle cx="64" cy="16" r="16" fill="#22E07A"/>
+      <circle cx="112" cy="16" r="16" fill="#FFC53D"/>
+      <circle cx="160" cy="16" r="16" fill="#4D8DFF"/>
+    </g>
+    <text x="198" y="26" fill="#9fb3a9" font-family="Lato, sans-serif" font-size="24">2–4 players · one phone each</text>
+  </g>
+</svg>

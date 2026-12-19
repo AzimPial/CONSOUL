@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08131b"/>
+      <stop offset="1" stop-color="#05080d"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#11202a"/>
+      <stop offset="1" stop-color="#1b3441"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="220" fill="#4de0ff" opacity="0.08"/>
+  <circle cx="180" cy="600" r="260" fill="#ffc53d" opacity="0.07"/>
+  <path d="M420 675 L555 255 L645 255 L780 675 Z" fill="url(#road)"/>
+  <g fill="#4de0ff" opacity="0.85">
+    <path d="M600 280 l7 34 h-14 z"/><path d="M590 350 l10 48 h-20 z"/><path d="M572 450 l15 68 h-30 z"/><path d="M545 580 l22 95 h-44 z"/>
+  </g>
+  <g transform="translate(600 500)">
+    <rect x="-42" y="-88" width="84" height="170" rx="22" fill="#ffc53d"/>
+    <rect x="-30" y="-60" width="60" height="48" rx="12" fill="#14212a"/>
+    <rect x="-36" y="54" width="72" height="22" rx="10" fill="#d99a1d"/>
+  </g>
+  <text x="70" y="128" fill="#f2f4f8" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="76">LANE DASH</text>
+  <text x="76" y="178" fill="#4de0ff" font-family="Lato,Arial,sans-serif" font-weight="700" font-size="25" letter-spacing="6">SOLO • ONE PHONE • ENDLESS ROAD</text>
+</svg>
